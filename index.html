@@ -7,7 +7,7 @@
 <title>NAKOMI — Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================================
    NAKOMI prototype — design tokens (Vera-swappable). Bob, 2026-06-29.
@@ -19,8 +19,8 @@
   --ink:#2a2722; --ink-soft:#6a6353;
   --screen-bezel:#1d1b18; --screen-bezel-2:#34302a;
   --hud:#1c1206; --hud-dim:rgba(28,18,6,.45);
-  --font-pixel:"Press Start 2P", monospace;
-  --font-ui:"DM Sans", system-ui, -apple-system, sans-serif;
+  --font-pixel:"Pixelify Sans", "Courier New", monospace;
+  --font-ui:"Inter", system-ui, -apple-system, sans-serif;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0;height:100%;}
@@ -67,9 +67,9 @@ body{
 .onboard .stars{position:absolute;inset:0;opacity:.5;pointer-events:none;}
 .onboard .lore{ max-width:300px; }
 .onboard .lore p{
-  font-family:var(--font-ui); font-weight:400; font-size:18px; line-height:1.6;
-  color:#c6d2df; opacity:0; transform:translateY(6px); margin:14px 0;
-  text-shadow:0 1px 18px rgba(80,130,190,.25);
+  font-family:var(--font-pixel); font-weight:500; font-size:22px; line-height:1.2;
+  color:#F5F0E8; opacity:0; transform:translateY(6px); margin:18px 0; letter-spacing:.01em;
+  text-shadow:0 2px 0 #1A1A1A, 0 0 18px rgba(122,155,173,.42);
 }
 .onboard .lore p.show{ animation:fadeUp 1.1s ease forwards; }
 @keyframes fadeUp{ to{opacity:1; transform:none;} }
@@ -146,12 +146,13 @@ body{
 .hud{ position:absolute; inset:0; padding:7px 8px; display:flex; flex-direction:column;
       font-family:var(--font-pixel); color:var(--hud); pointer-events:none; }
 .hud .top{ display:flex; justify-content:space-between; align-items:flex-start; }
-.meters{ display:flex; flex-direction:column; gap:3px; }
-.meter{ display:flex; align-items:center; gap:4px; }
-.meter .ic{ font-size:9px; width:11px; text-align:center; }
-.meter .bar{ width:46px; height:6px; border-radius:2px; background:var(--hud-dim);
-             border:1px solid rgba(0,0,0,.25); overflow:hidden; }
-.meter .fill{ height:100%; width:100%; transition:width .4s ease, background .4s; }
+.meters{ display:flex; flex-direction:column; gap:3px; padding:5px 6px;
+  border:2px solid #1A1A1A; background:rgba(26,26,26,.74); }
+.meter{ display:grid; grid-template-columns:24px 1fr; gap:4px; align-items:center; }
+.meter .ic{ font-family:var(--font-pixel); font-weight:600; font-size:10px; color:#F5F0E8; letter-spacing:.02em; }
+.meter .bar{ height:7px; display:grid; grid-template-columns:repeat(10,1fr); gap:1px; }
+.meter .seg{ background:#1A1A1A; box-shadow:inset 0 0 0 1px rgba(245,240,232,.08); }
+.meter.crit .ic{ color:#F5F0E8; background:#8B2E2E; }
 .streak{ text-align:right; font-size:9px; line-height:1.5; }
 .streak b{ font-size:13px; }
 .streak .age{ opacity:.7; font-size:8px; }
@@ -264,10 +265,11 @@ body{
         <div class="stage"><canvas id="creature" width="64" height="64"></canvas></div>
         <div class="hud">
           <div class="top">
-            <div class="meters">
-              <div class="meter"><span class="ic">🍙</span><div class="bar"><div class="fill" id="m-hunger"></div></div></div>
-              <div class="meter"><span class="ic">✦</span><div class="bar"><div class="fill" id="m-happy"></div></div></div>
-              <div class="meter"><span class="ic">♥</span><div class="bar"><div class="fill" id="m-health"></div></div></div>
+            <div class="meters" id="meters">
+              <div class="meter" data-m="hunger"><span class="ic">HNG</span><div class="bar"></div></div>
+              <div class="meter" data-m="happy"><span class="ic">HAP</span><div class="bar"></div></div>
+              <div class="meter" data-m="health"><span class="ic">HLT</span><div class="bar"></div></div>
+              <div class="meter" data-m="disc"><span class="ic">DSC</span><div class="bar"></div></div>
             </div>
             <div class="streak">
               <div><b id="streakN">0</b><br>day streak</div>
@@ -580,10 +582,17 @@ function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 /* ============================================================================
    Rendering
    ========================================================================== */
+// Mood background gradients — Vera design system (nakomi-design-system-2026-06-29 §3.1)
 const MOOD_BG={
-  content:["#f5a623","#e8821e"], happy:["#bce08f","#8fcb6a"], playful:["#ffd86b","#ffb347"],
-  hungry:["#c99a4e","#9a6b33"], lonely:["#7e93ad","#4f6378"], anxious:["#6e8fc7","#3f5c8f"],
-  ill:["#9aa0a2","#5c6164"], resentful:["#6b7785","#424b57"], bereft:["#3a3f45","#16181b"],
+  content:"linear-gradient(180deg,#E6A246 0%,#D4852A 58%,#7A4B20 100%)",
+  happy:"linear-gradient(180deg,#B8C9A0 0%,#D4852A 44%,#7A4B20 100%)",
+  playful:"linear-gradient(180deg,#C7DFA7 0%,#5C9E6A 56%,#2F5D3F 100%)",
+  hungry:"linear-gradient(180deg,#D4852A 0%,#A75D2B 54%,#5D3323 100%)",
+  lonely:"linear-gradient(180deg,#A8B8C0 0%,#7A9BAD 50%,#2C3E4A 100%)",
+  anxious:"linear-gradient(180deg,#7A9BAD 0%,#4E6F82 44%,#1A1A1A 100%)",
+  ill:"linear-gradient(180deg,#4E5557 0%,#2C3E4A 52%,#121718 100%)",
+  resentful:"linear-gradient(180deg,#7A9BAD 0%,#415A66 48%,#1A1A1A 100%)",
+  bereft:"linear-gradient(180deg,#2C3E4A 0%,#1A1A1A 48%,#050606 100%)",
 };
 const glass=document.getElementById('glass');
 const cctx=document.getElementById('creature').getContext('2d');
@@ -592,16 +601,22 @@ const toastEl=document.getElementById('toast');
 
 function render(){
   // bg
-  const [a,b]=MOOD_BG[S.mood]||MOOD_BG.content;
-  glass.style.background=`linear-gradient(180deg,${a},${b})`;
-  // meters
-  setMeter('m-hunger',S.hunger); setMeter('m-happy',S.happiness); setMeter('m-health',S.health);
+  glass.style.background=MOOD_BG[S.mood]||MOOD_BG.content;
+  // meters (segmented, Vera §6.2)
+  setMeter('hunger',S.hunger,30,'#D4852A'); setMeter('happy',S.happiness,30,'#5C9E6A');
+  setMeter('health',S.health,35,'#B8C9A0'); setMeter('disc',S.discipline,25,'#7A9BAD');
   document.getElementById('streakN').textContent=S.streak;
   document.getElementById('ageLine').textContent=ageLabel();
   drawCreature(cctx, S.mood, S.personality, performance.now());
 }
-function setMeter(id,v){ const f=document.getElementById(id); f.style.width=v+'%';
-  f.style.background = v>55?'#3a7d2c': v>25?'#c98a1e':'#b23b2e'; }
+function setMeter(key,v,critPct,color){
+  const row=document.querySelector(`.meter[data-m="${key}"]`); if(!row) return;
+  const bar=row.querySelector('.bar');
+  if(bar.children.length!==10){ bar.innerHTML=''; for(let i=0;i<10;i++){ const s=document.createElement('div'); s.className='seg'; bar.appendChild(s);} }
+  const filled=Math.round(clamp(v,0,100)/10);
+  for(let i=0;i<10;i++){ bar.children[i].style.background = i<filled?color:'#1A1A1A'; }
+  row.classList.toggle('crit', v<critPct);
+}
 function ageLabel(){
   const d=S.ageDays;
   const stage = d<1?"newborn": d<4?"hatchling": d<10?"young": d<25?"grown":"elder";
@@ -616,56 +631,44 @@ function toast(t){ toastEl.textContent=t; toastEl.classList.add('show');
 function pulse(){ const c=document.getElementById('creature'); c.style.transform='scale(1.08)';
   setTimeout(()=>c.style.transform='',140); }
 
-/* ---- creature: low-res pixel blob, kindchenschema, mood-reactive (No Detail Inflation) ---- */
+/* ---- creature: Vera's 16×16 sprite maps (design system §3.2–3.3). No detail inflation. ---- */
+const SPRITE_PALETTE={ '.':null, O:"#1A1A1A", B:"#F5C989", S:"#D4852A", H:"#F5F0E8", G:"#B8C9A0", T:"#7A9BAD", R:"#8B2E2E" };
+const SPRITE_GRAY={ '.':null, O:"#1A1A1A", B:"#B9B4AB", S:"#77736C", H:"#F5F0E8", G:"#A9AAA5", T:"#9AA2A6", R:"#5C5555" };
+const SPRITES={
+  idle1:["................","................",".....OO..OO.....","....OBB..BBO....","...OBBBBBBBBO...","..OBHBBBBBHBO...","..OBBOBBOBBBO...","..OBBBBBBBBBO...","..OBBBSSBBBO....","...OBBBBBBBO....","...OBBBBBBBO....","....OBSSBBO.....","...OOBBBOO......","..OOB...BOO.....","................","................"],
+  idle2:["................","................","................",".....OO..OO.....","....OBB..BBO....","...OBHBBBBHBO...","..OBBOBBOBBBO...","..OBBBBBBBBBO...","..OBBBSSBBBO....","..OBBBBBBBBBO...","...OBBBBBBBO....","....OBSSBBO.....","...OOBBBOO......","..OOB...BOO.....","................","................"],
+  happy:["................","................",".....OO..OO.....","....OBB..BBO....","...OBBBBBBBBO...","..OBHBBBBBHBO...","..OBBOOOOBBBO...","..OBBO..OBBBO...","..OBBBBBBBBBO...","...OBBBSSBBO....","...OBBBBBBBO....","....OBSSBBO.....","...OOBBBOO......","..OOB...BOO.....","................","................"],
+  hungry:["................","................",".....OO..OO.....","....OBB..BBO....","...OBBBBBBBBO...","..OBHBBBBBHBO...","..OBBOOOOBBBO...","..OBBOSSOOBBO...","..OBBBSSBBBBO...","...OBBSSBBBO....","...OBBBBBBBO....","....OBSSBBO.....","...OOBBBOO......","..OOB...BOO.....","................","................"],
+  sad:["................","................",".....OO..OO.....","....OBB..BBO....","...OBBBBBBBBO...","..OBHBBBBBHBO...","..OBBOOOOBBBO...","..OBBBOOBBBBO...","..OBBBBBBTBBO...","...OBBBSSBBO....","...OBBBBBBBO....","....OBSSBBO.....","...OOBBBOO......","..OOB...BOO.....","................","................"],
+  sleeping:["................","................","................",".....OO..OO.....","....OBB..BBO....","...OBBBBBBBBO...","..OBHBBBBBHBO...","..OBBBOOBBBBO...","..OBBBOOBBBBO...","..OBBBBBBBBBO...","...OBBBSSBBO....","....OBSSBBO.....","...OOBBBOO......","..OOB...BOO.....","................","................"],
+};
+const MOOD_FRAME={ content:"idle", happy:"happy", playful:"happy", hungry:"hungry",
+  lonely:"idle", anxious:"idle", ill:"sad", resentful:"sad", bereft:"sad", sleeping:"sleeping" };
+const GRAY_MOODS=new Set(["ill","resentful","bereft","sleeping"]);
+
 function drawCreature(ctx,mood,p,t){
   ctx.clearRect(0,0,64,64);
-  const px=4, off=8; // 12x12 logical grid scaled
-  const bob=Math.sin(t/420)*1.2 + (mood==="playful"||mood==="happy"?Math.sin(t/140)*1.4:0);
-  const lean = mood==="resentful"||mood==="bereft"?2: mood==="lonely"?1:0;
-  // body palette by mood
-  let body = "#f6d9a0", edge="#d9a85e";
-  if(mood==="ill"||mood==="resentful"||mood==="bereft"){ const g=mood==="bereft"?"#6f6f72":"#b9b6ad"; body=g; edge="#7d7a73"; }
-  if(p.relationshipDepth>3000) edge="#ffd98a";
-  const grid=[
-    "....####....",
-    "..########..",
-    ".##########.",
-    "############",
-    "############",
-    "############",
-    "############",
-    ".##########.",
-    "..########..",
-    "...##..##...",
-    "..###..###..",
-    "............",
-  ];
-  ctx.save(); ctx.translate(0,bob+lean);
-  for(let y=0;y<grid.length;y++) for(let x=0;x<12;x++){
-    if(grid[y][x]==='#'){
-      ctx.fillStyle=(y===0||x===0||x===11||grid[y][x-1]==='.'||grid[y][x+1]==='.')?edge:body;
-      ctx.fillRect(off+x*px-px*1.5, off+y*px-px*1.5, px, px);
-    }
-  }
-  // eyes (PRD §4.2 expression system)
-  drawEyes(ctx, mood, p, off, px, t);
+  const cell=4; // 16×16 → 64px
+  const exp = p && typeof p.expressiveness==="number" ? p.expressiveness : 0;
+  const interval = exp>0.4?620: exp<-0.2?1400:900;
+  const amp = exp>0.4?3: exp<-0.2?1:2;
+  const frameKind = MOOD_FRAME[mood]||"idle";
+  let map, bob=0;
+  if(frameKind==="idle"){
+    const f = Math.floor(t/interval)%2; map = f? SPRITES.idle2 : SPRITES.idle1;
+    bob = (mood==="playful"||mood==="happy")?0:0; // idle frames encode their own bob
+  } else if(frameKind==="happy"){
+    map = SPRITES.happy; bob = Math.round(Math.sin(t/180))*amp; // bouncier
+  } else { map = SPRITES[frameKind]; }
+  const pal = GRAY_MOODS.has(mood)? SPRITE_GRAY : SPRITE_PALETTE;
+  const depthGlow = p && p.relationshipDepth>3000 && !GRAY_MOODS.has(mood);
+  ctx.save(); ctx.translate(0,bob);
+  if(depthGlow){ ctx.shadowColor="rgba(184,201,160,.55)"; ctx.shadowBlur=6; }
+  for(let y=0;y<16;y++){ const row=map[y]; for(let x=0;x<16;x++){
+    const ch=row[x]; const col=pal[ch]; if(!col) continue;
+    ctx.fillStyle=col; ctx.fillRect(x*cell, y*cell, cell, cell);
+  }}
   ctx.restore();
-}
-function drawEyes(ctx,mood,p,off,px,t){
-  const ex1=off+3*px-px*1.5, ex2=off+7*px-px*1.5, ey=off+4*px-px*1.5;
-  ctx.fillStyle="#2a2118";
-  const blink=(Math.sin(t/1300)>0.97);
-  let w=px, h=px;
-  if(mood==="happy"||mood==="playful"){ h=px*0.6; } // upturned
-  if(mood==="lonely"||mood==="anxious"){ w=px*1.3; h=px*1.3; } // large round
-  if(mood==="resentful"){ h=px*0.5; } // lowered/guarded
-  if(mood==="bereft"||mood==="ill"){ h=px*0.5; w=px*0.8; }
-  if(blink && mood!=="bereft"){ h=px*0.25; }
-  ctx.fillRect(ex1, ey, w, h); ctx.fillRect(ex2, ey, w, h);
-  // mouth cue
-  ctx.fillStyle="rgba(42,33,24,.8)";
-  if(mood==="happy"||mood==="playful"){ ctx.fillRect(off+5*px-px*1.5, ey+px*1.6, px, px*0.5); }
-  else if(mood==="hungry"||mood==="resentful"||mood==="bereft"){ ctx.fillRect(off+4.5*px-px*1.5, ey+px*1.8, px*1.6, px*0.4); }
 }
 
 /* ============================================================================
