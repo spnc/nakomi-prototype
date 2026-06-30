@@ -19,8 +19,9 @@
       --nk-sage: #B8C9A0;
       --font-pixel: "Pixelify Sans", "Courier New", monospace;
       --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --cell: 7px;
-      --sprite-size: calc(var(--cell) * 20);
+      --grid-size: 32;
+      --cell: 5px;
+      --sprite-size: calc(var(--cell) * var(--grid-size));
     }
 
     * {
@@ -87,7 +88,7 @@
     .stage {
       display: grid;
       place-items: center;
-      min-height: 188px;
+      min-height: 212px;
       background:
         linear-gradient(180deg, #E6A246 0%, #D4852A 58%, #7A4B20 100%);
       image-rendering: pixelated;
@@ -109,8 +110,8 @@
 
     .sprite {
       display: grid;
-      grid-template-columns: repeat(20, var(--cell));
-      grid-template-rows: repeat(20, var(--cell));
+      grid-template-columns: repeat(var(--grid-size), var(--cell));
+      grid-template-rows: repeat(var(--grid-size), var(--cell));
       width: var(--sprite-size);
       height: var(--sprite-size);
       image-rendering: pixelated;
@@ -127,18 +128,34 @@
 
     .label {
       display: flex;
-      align-items: baseline;
+      align-items: end;
       justify-content: space-between;
       gap: 8px;
       padding: 10px 12px 11px;
       background: rgba(13, 14, 14, 0.96);
     }
 
+    .identity {
+      min-width: 0;
+    }
+
     .name {
+      display: block;
       font-family: var(--font-pixel);
       font-size: 21px;
       font-weight: 700;
       line-height: 1;
+    }
+
+    .temperament {
+      display: block;
+      margin-top: 5px;
+      color: rgba(245, 240, 232, 0.62);
+      font-size: 11px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .index {
@@ -149,7 +166,7 @@
 
     @media (max-width: 520px) {
       :root {
-        --cell: 6px;
+        --cell: 4px;
       }
 
       header {
@@ -167,312 +184,222 @@
   <main>
     <header>
       <h1>Nakomi Starters</h1>
-      <p class="meta">Candidate #0 is the current moon-sprout content frame from spec §3.5. All sprites are 20x20 fixed-palette maps.</p>
+      <p class="meta">Starter creature readability pass. All sprites are 32x32 shaded cell maps with silhouette outlines.</p>
     </header>
     <section class="grid" id="gallery" aria-label="Nakomi starter creature comparison gallery"></section>
   </main>
   <script>
     const palette = {
       ".": "transparent",
-      "O": "#1A1A1A",
-      "B": "#F5B960",
-      "M": "#F2A64A",
-      "S": "#C87628",
-      "H": "#FFF1C7",
-      "W": "#F5F0E8",
-      "C": "#F07F73",
-      "G": "#B8C9A0",
-      "T": "#7A9BAD",
-      "R": "#8B2E2E"
+      O: "#241514",
+      K: "#151515",
+      W: "#F7F1DA",
+      P: "#FFDCA3",
+      Y: "#FFE46A",
+      a: "#FFE6A8",
+      b: "#F4A33A",
+      c: "#B75B24",
+      d: "#7A351D",
+      e: "#F7C66A",
+      f: "#D98435",
+      g: "#7D4A25",
+      h: "#C9D998",
+      i: "#7FA45B",
+      j: "#446D35",
+      l: "#D7D2C4",
+      m: "#A79D8B",
+      n: "#6C6254",
+      q: "#E6B389",
+      r: "#9B6A43",
+      s: "#60412D",
+      t: "#89D7E8",
+      u: "#3498B7",
+      v: "#1E5D78",
+      x: "#F06555",
+      z: "#CA3837"
     };
 
-    const candidates = [
-      {
-        index: 0,
-        name: "Moon-sprout",
-        map: [
-          ".........OO.........",
-          "........OBBO........",
-          "......OOBBBBOO......",
-          ".....OBHBBBBHBO.....",
-          "....OBBBBBBBBBBO....",
-          "...OBBMBBBBMMBBO....",
-          "..OBBBCOBBOCBBBBO...",
-          "..OBBBOBWWBOBBBBO...",
-          ".OBBBBBBBBBBBBBBBO..",
-          ".OBBBHBBBBBBBBHBBBO.",
-          "OBBMBBBBBBBBBBBBMBO.",
-          "OBBBOBBMMMMBBOBBBO..",
-          ".OBBBBOBSSBOBBBBO...",
-          "..OBBBBBSSBBBBBBO...",
-          "..OOBBBBBBBBBBBOO...",
-          "....OBBBOOOOBBBO....",
-          ".....OOBB..BBOO.....",
-          "......OB....BO......",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 1,
-        name: "Emberpuff",
-        map: [
-          "........O..O........",
-          ".......OB..BO.......",
-          "......OBGBBGO.......",
-          ".....OBHBBBBHBO.....",
-          "....OBBBBBBBBBBO....",
-          "...OBBMBBBBMMBBO....",
-          "..OBBBCOBBOCBBBBO...",
-          "..OBBBOBWWBOBBBBO...",
-          ".OBBBBBBMMBBBBBBBO..",
-          ".OBBBHBBBBBBBBHBBBO.",
-          "OBBMBBBBBBBBBBBBMBO.",
-          "OBBOBBMMMMBBBBOBBO..",
-          ".OBBBOOBSSBOOBBBO...",
-          "..OBBBBBSSBBBBBBO...",
-          "..OOBBBBBBBBBBBOO...",
-          "...OBBBOOOOOOBBBO...",
-          "....OBBO....OBBO....",
-          ".....OBO....OBO.....",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 2,
-        name: "Reedling",
-        map: [
-          ".........GG.........",
-          "........OGGO........",
-          "........OBBO........",
-          ".......OBHBO........",
-          "......OBBBBBO.......",
-          "......OBMBBBBO......",
-          ".....OBBBCOBBO......",
-          ".....OBBBOBWWO......",
-          "....OBBBBBBBBBO.....",
-          "....OBBBHBBHBBBO....",
-          "...OBBMBBBBBMBBBO...",
-          "...OBBOBMMMMBOBBO...",
-          "....OBBOBSSBOBBBO...",
-          "....OBBBBSSBBBBO....",
-          ".....OBBBBBBBBO.....",
-          ".....OOBBOOBBOO.....",
-          "......OBB..BBO......",
-          "......OBO..OBO......",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 3,
-        name: "Pebbleback",
-        map: [
-          "....................",
-          "........OOOO........",
-          "......OOBBBBOO......",
-          ".....OBHBBBBHBO.....",
-          "....OBBBBBBBBBBO....",
-          "...OBBMMBBBBMMBBO...",
-          "..OBBBCOBBOCBBBBO...",
-          "..OBBBOBWWBOBBBBO...",
-          ".OBBBBBBBBBBBBBBBO..",
-          "OBBBHHBBBBBBBBHHBBO.",
-          "OBBMBBMMMMMMBBBMBO..",
-          "OBBOBMMSSSSMMBOBBO..",
-          ".OBBBBOBSSBOBBBBO...",
-          "..OBBBBBSSBBBBBBO...",
-          "...OBBBBBBBBBBBO....",
-          "....OOBBOOOOBBO.....",
-          "....OBBO....OBBO....",
-          ".....OO......OO.....",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 4,
-        name: "Thornmote",
-        map: [
-          "........O..O........",
-          ".......OBGGBO.......",
-          ".....OOBBBBBBOO.....",
-          "....OBHBBBBBBHBO....",
-          "...OBBOBBBBBOBBBO...",
-          "..OBBBMBBBBMMBBBBO..",
-          ".OBBBCOBBOCBBBBBBO..",
-          ".OBBBOBWWBOBBBBBBO..",
-          "OBBBBBBMMBBBBBBBBBO.",
-          "OBBBHBBBBBBBBHBBBBO.",
-          "OBBMBBBBBBBBBBBBMBO.",
-          "OBBOBBBMMMMBBBBBOBO.",
-          ".OBBOBOBSSBOBOBBO...",
-          "..OBBBBBSSBBBBBBO...",
-          "...OBBBBBBBBBBBO....",
-          "....OBBBOOOOBBBO....",
-          ".....OBBO..OBBO.....",
-          "......OB....BO......",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 5,
-        name: "Napshell",
-        map: [
-          "....................",
-          ".......OO..OO.......",
-          "......OBB..BBO......",
-          ".....OBHBBBBHBO.....",
-          "....OBBBBBBBBBBO....",
-          "...OBBMBBBBMMBBO....",
-          "..OBBBCOBBOCBBBBO...",
-          "..OBBBOOWWOOBBBBO...",
-          ".OBBBBBBBBBBBBBBBO..",
-          ".OBBBHBBBBBBBBHBBBO.",
-          "OBBMBBBBBBBBBBBBMBO.",
-          "OBBOBBBMMMMBBBBOBO..",
-          ".OBBBOOBSSBOOBBBO...",
-          "..OBBBBBSSBBBBBBO...",
-          "...OOBBBBBBBBBOO....",
-          ".....OBBOOOOBBO.....",
-          "....OOBBO..OBBOO....",
-          "....................",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 6,
-        name: "Bulbhoof",
-        map: [
-          ".........GG.........",
-          "........OGGO........",
-          ".......OBGGBO.......",
-          "......OBHBBHBO......",
-          ".....OBBBBBBBBO.....",
-          "....OBBMBBBBMBBO....",
-          "...OBBBCOBBOCBBBBO..",
-          "...OBBBOBWWBOBBBBO..",
-          "..OBBBBBBBBBBBBBBO..",
-          "..OBBBHBBBBBBHBBBO..",
-          ".OBBMBBBBBBBBBBBMBO.",
-          "OBBOBBBMMMMBBBBOBBO.",
-          "OBBBBOBSSSSBOBBBBO..",
-          ".OBBBBBBSSBBBBBBBO..",
-          "..OBBBBBBBBBBBBBO...",
-          "...OOBBOOOOBBOO.....",
-          "....OBBO..OBBO......",
-          "....OBO....OBO......",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 7,
-        name: "Glimmerfin",
-        map: [
-          ".........OO.........",
-          "........OBBO........",
-          "......OOBGGBOO......",
-          ".....OBHBBBBHBO.....",
-          "....OBBBBBBBBBBO....",
-          "...OBBMBBBBMMBBO....",
-          "..OBBBCOBBOCBBBBO...",
-          ".GOBBBOBWWBOBBBOG...",
-          "OGBBBBBBBBBBBBBBGO..",
-          ".OBBBHBBBBBBBBHBBBO.",
-          "OBBMBBBBBBBBBBBBMBO.",
-          "OGBOBBBMMMMBBBBOGBO.",
-          ".OBBBOOBSSBOOBBBO...",
-          "..OBBBBBSSBBBBBBO...",
-          "..OOBBBBBBBBBBBOO...",
-          "....OBBBOOOOBBBO....",
-          ".....OOBB..BBOO.....",
-          "......OB....BO......",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 8,
-        name: "Crowncap",
-        map: [
-          ".......OOOOOO.......",
-          ".....OOBBBBBBOO.....",
-          "....OBHBBBBBBHBO....",
-          "...OBBBCBMMBCBBBO...",
-          "....OOBBBBBBBOO.....",
-          "......OBBBBBBO......",
-          ".....OBBBCOBBBO.....",
-          ".....OBBBOBWWO......",
-          "....OBBBBBBBBBO.....",
-          "....OBBBHBBHBBBO....",
-          "...OBBMBBBBBMBBBO...",
-          "..OBBOBMMMMBOBBBO...",
-          "...OBBBOBSSBOBBO....",
-          "....OBBBBSSBBBBO....",
-          ".....OBBBBBBBBO.....",
-          ".....OOBBOOBBOO.....",
-          "......OBB..BBO......",
-          "......OBO..OBO......",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 9,
-        name: "Sparkpaw",
-        map: [
-          "..........G.........",
-          "........OGGO........",
-          ".......OBGBO........",
-          "......OBHBBBO.......",
-          ".....OBBBBBBBO......",
-          "....OBBMBBBMMBO.....",
-          "...OBBBCOBBOCBO.....",
-          "...OBBBOBWWBOO......",
-          "..OBBBBBBMMBBBBO....",
-          "..OBBBHBBBBHBBBO....",
-          ".OBBMBBBBBBBBBMBO...",
-          "OBBOBBBMMMMBBBOBBO..",
-          "OBBOOOBSSBOOOBBBO...",
-          ".OBBOBBSSBBBBOBBO...",
-          "..OBBBBBBBBBBBBO....",
-          "..OOBBOOOOOBBOO.....",
-          ".OBBO......OBBO.....",
-          "OBBO........OBBO....",
-          "....................",
-          "...................."
-        ]
-      },
-      {
-        index: 10,
-        name: "Mossmunk",
-        map: [
-          ".......OO..OO.......",
-          "......OBB..BBO......",
-          ".....OBGBBBBGBO.....",
-          "....OBHBBBBBBHBO....",
-          "...OBBBBBBBBBBBBO...",
-          "..OBBMBBBBBBMMBBBO..",
-          "..OBBBCOBBOCBBBBO...",
-          "..OBBBOBWWBOBBBBO...",
-          ".OBBBBBBGGBBBBBBBO..",
-          ".OBBBHBBBBBBBBHBBBO.",
-          "OBBMBBBBBBBBBBBBMBO.",
-          "OBBOBBBMMMMBBBBOBBO.",
-          ".OBBBOOBSSBOOBBBO...",
-          "..OBBBBBSSBBBBBBO...",
-          "..OOBBBBBBBBBBBOO...",
-          "....OBBBOOOOBBBO....",
-          ".....OBBO..OBBO.....",
-          "......OB....BO......",
-          "....................",
-          "...................."
-        ]
+    const SIZE = 32;
+    const blank = () => Array.from({ length: SIZE }, () => Array(SIZE).fill("."));
+    const inside = (x, y) => x >= 0 && x < SIZE && y >= 0 && y < SIZE;
+    const set = (grid, x, y, key) => { if (inside(x, y)) grid[y][x] = key; };
+    const rect = (grid, x0, y0, w, h, key) => {
+      for (let y = y0; y < y0 + h; y += 1) for (let x = x0; x < x0 + w; x += 1) set(grid, x, y, key);
+    };
+    const ellipse = (grid, cx, cy, rx, ry, key) => {
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y += 1) {
+        for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x += 1) {
+          if (((x - cx) ** 2) / (rx ** 2) + ((y - cy) ** 2) / (ry ** 2) <= 1) set(grid, x, y, key);
+        }
       }
+    };
+    const line = (grid, x0, y0, x1, y1, key) => {
+      let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+      let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      for (;;) {
+        set(grid, x0, y0, key);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    };
+    const tri = (grid, ax, ay, bx, by, cx, cy, key) => {
+      const minX = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
+      const maxX = Math.min(SIZE - 1, Math.ceil(Math.max(ax, bx, cx)));
+      const minY = Math.max(0, Math.floor(Math.min(ay, by, cy)));
+      const maxY = Math.min(SIZE - 1, Math.ceil(Math.max(ay, by, cy)));
+      const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      for (let y = minY; y <= maxY; y += 1) for (let x = minX; x <= maxX; x += 1) {
+        const w0 = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+        const w1 = (cx - bx) * (y - by) - (cy - by) * (x - bx);
+        const w2 = (ax - cx) * (y - cy) - (ay - cy) * (x - cx);
+        if (area >= 0 ? w0 >= 0 && w1 >= 0 && w2 >= 0 : w0 <= 0 && w1 <= 0 && w2 <= 0) set(grid, x, y, key);
+      }
+    };
+    const outline = (grid) => {
+      const next = grid.map((row) => [...row]);
+      for (let y = 0; y < SIZE; y += 1) for (let x = 0; x < SIZE; x += 1) {
+        if (grid[y][x] !== ".") {
+          for (let yy = y - 1; yy <= y + 1; yy += 1) for (let xx = x - 1; xx <= x + 1; xx += 1) {
+            if (inside(xx, yy) && grid[yy][xx] === ".") next[yy][xx] = "O";
+          }
+        }
+      }
+      return next;
+    };
+    const finish = (grid) => grid.map((row) => row.join(""));
+
+    function emberpuff() {
+      let g = blank();
+      tri(g, 8, 5, 12, 14, 6, 14, "b"); tri(g, 24, 5, 20, 14, 26, 14, "b");
+      tri(g, 9, 7, 11, 13, 8, 13, "a"); tri(g, 23, 7, 21, 13, 24, 13, "a");
+      ellipse(g, 16, 17, 9, 8, "b"); ellipse(g, 16, 21, 10, 7, "f");
+      ellipse(g, 12, 15, 3, 3, "a"); ellipse(g, 20, 15, 3, 3, "a");
+      tri(g, 25, 20, 31, 16, 29, 24, "c"); tri(g, 27, 19, 31, 17, 29, 22, "a");
+      rect(g, 10, 26, 4, 3, "d"); rect(g, 19, 26, 4, 3, "d");
+      g = outline(g);
+      set(g, 12, 16, "K"); set(g, 20, 16, "K"); set(g, 16, 18, "d"); line(g, 14, 20, 18, 20, "d");
+      ellipse(g, 8, 21, 2, 2, "a"); ellipse(g, 24, 21, 2, 2, "a"); line(g, 14, 12, 16, 10, "Y"); line(g, 17, 11, 19, 13, "Y");
+      return finish(g);
+    }
+
+    function reedling() {
+      let g = blank();
+      rect(g, 14, 7, 4, 17, "i"); ellipse(g, 16, 16, 6, 8, "h");
+      tri(g, 15, 4, 7, 8, 15, 10, "h"); tri(g, 17, 5, 26, 8, 17, 11, "i");
+      line(g, 10, 19, 4, 22, "j"); line(g, 22, 19, 28, 22, "j");
+      rect(g, 11, 26, 4, 3, "j"); rect(g, 18, 26, 4, 3, "j");
+      g = outline(g);
+      set(g, 13, 14, "K"); set(g, 19, 14, "K"); line(g, 14, 18, 18, 18, "j");
+      line(g, 16, 8, 16, 24, "j"); line(g, 13, 10, 10, 8, "W"); line(g, 18, 11, 21, 9, "W");
+      return finish(g);
+    }
+
+    function pebbleback() {
+      let g = blank();
+      ellipse(g, 15, 18, 11, 7, "m"); ellipse(g, 23, 17, 5, 4, "l");
+      ellipse(g, 9, 23, 3, 3, "n"); ellipse(g, 18, 25, 3, 3, "n"); ellipse(g, 26, 23, 3, 3, "n");
+      tri(g, 5, 18, 1, 15, 3, 22, "n");
+      g = outline(g);
+      ellipse(g, 11, 16, 3, 3, "l"); ellipse(g, 16, 15, 3, 3, "n"); ellipse(g, 20, 18, 3, 3, "l");
+      line(g, 7, 19, 21, 12, "n"); line(g, 7, 21, 23, 21, "n"); set(g, 25, 16, "K"); line(g, 24, 19, 27, 19, "n");
+      return finish(g);
+    }
+
+    function thornmote() {
+      let g = blank();
+      [[7,10],[10,7],[14,6],[18,7],[22,9],[25,13],[24,18],[21,22],[16,25],[10,23],[6,18],[5,14]].forEach(([x, y]) => tri(g, 16, 17, x, y, x + (x < 16 ? -3 : 3), y + 3, "j"));
+      ellipse(g, 15, 18, 9, 7, "i"); ellipse(g, 22, 17, 5, 4, "h");
+      rect(g, 10, 25, 3, 2, "j"); rect(g, 19, 25, 3, 2, "j");
+      g = outline(g);
+      set(g, 23, 16, "K"); line(g, 22, 19, 25, 19, "j"); line(g, 8, 14, 13, 16, "h"); line(g, 11, 10, 16, 15, "h");
+      return finish(g);
+    }
+
+    function napshell() {
+      let g = blank();
+      ellipse(g, 14, 17, 9, 8, "q"); ellipse(g, 23, 19, 6, 4, "e");
+      rect(g, 8, 25, 4, 2, "s"); rect(g, 20, 25, 4, 2, "s");
+      line(g, 25, 16, 27, 11, "e"); line(g, 28, 15, 30, 11, "e");
+      g = outline(g);
+      ellipse(g, 14, 17, 6, 5, "r"); ellipse(g, 14, 17, 3, 3, "q"); set(g, 14, 17, "s");
+      line(g, 10, 15, 18, 14, "s"); line(g, 9, 20, 17, 23, "s"); line(g, 24, 18, 27, 18, "s");
+      set(g, 27, 11, "K"); set(g, 30, 11, "K");
+      return finish(g);
+    }
+
+    function bulbhoof() {
+      let g = blank();
+      ellipse(g, 16, 16, 7, 10, "i"); ellipse(g, 16, 12, 8, 7, "h");
+      tri(g, 11, 10, 7, 4, 13, 9, "e"); tri(g, 21, 10, 25, 4, 19, 9, "e");
+      tri(g, 14, 5, 16, 1, 18, 5, "h");
+      rect(g, 10, 25, 4, 3, "s"); rect(g, 18, 25, 4, 3, "s");
+      line(g, 8, 18, 4, 23, "j"); line(g, 24, 18, 28, 23, "j");
+      g = outline(g);
+      set(g, 13, 14, "K"); set(g, 19, 14, "K"); line(g, 14, 18, 18, 18, "j");
+      line(g, 16, 7, 16, 24, "j"); ellipse(g, 13, 11, 2, 2, "W"); ellipse(g, 19, 11, 2, 2, "W");
+      return finish(g);
+    }
+
+    function glimmerfin() {
+      let g = blank();
+      ellipse(g, 16, 17, 10, 6, "u"); tri(g, 5, 17, 0, 10, 0, 24, "v");
+      tri(g, 16, 12, 21, 5, 20, 13, "t"); tri(g, 16, 22, 21, 29, 20, 21, "v");
+      tri(g, 23, 17, 31, 12, 31, 22, "t");
+      g = outline(g);
+      ellipse(g, 19, 15, 5, 3, "t"); ellipse(g, 20, 18, 4, 2, "t"); set(g, 24, 16, "K");
+      line(g, 24, 20, 28, 19, "v"); line(g, 8, 17, 25, 17, "v"); set(g, 14, 14, "W"); set(g, 18, 20, "W");
+      return finish(g);
+    }
+
+    function crowncap() {
+      let g = blank();
+      ellipse(g, 16, 12, 12, 6, "x"); rect(g, 11, 13, 11, 11, "q");
+      tri(g, 6, 11, 10, 4, 13, 11, "z"); tri(g, 13, 10, 16, 3, 19, 10, "x"); tri(g, 19, 11, 22, 4, 26, 11, "z");
+      rect(g, 10, 25, 4, 3, "s"); rect(g, 19, 25, 4, 3, "s");
+      g = outline(g);
+      ellipse(g, 11, 11, 2, 2, "W"); ellipse(g, 18, 9, 2, 2, "W"); ellipse(g, 23, 13, 2, 2, "W");
+      line(g, 12, 17, 21, 17, "r"); set(g, 14, 19, "K"); set(g, 19, 19, "K"); line(g, 14, 22, 19, 22, "s");
+      return finish(g);
+    }
+
+    function sparkpaw() {
+      let g = blank();
+      tri(g, 10, 9, 8, 3, 14, 9, "e"); tri(g, 22, 9, 24, 3, 18, 9, "e");
+      ellipse(g, 16, 16, 8, 8, "e"); ellipse(g, 16, 22, 9, 6, "f");
+      line(g, 24, 19, 30, 14, "Y"); line(g, 30, 14, 27, 21, "Y"); line(g, 27, 21, 31, 24, "Y");
+      rect(g, 7, 25, 6, 4, "d"); rect(g, 20, 25, 6, 4, "d");
+      g = outline(g);
+      set(g, 13, 15, "K"); set(g, 19, 15, "K"); set(g, 16, 17, "d"); line(g, 14, 20, 18, 20, "d");
+      line(g, 12, 12, 8, 11, "d"); line(g, 20, 12, 24, 11, "d"); set(g, 9, 26, "W"); set(g, 22, 26, "W");
+      return finish(g);
+    }
+
+    function mossmunk() {
+      let g = blank();
+      ellipse(g, 11, 15, 6, 8, "r"); ellipse(g, 19, 18, 7, 8, "q");
+      ellipse(g, 6, 15, 3, 8, "s"); tri(g, 12, 8, 10, 3, 15, 7, "r"); tri(g, 20, 9, 23, 4, 24, 10, "r");
+      ellipse(g, 24, 12, 5, 9, "i"); ellipse(g, 24, 12, 3, 6, "h");
+      rect(g, 10, 26, 4, 3, "s"); rect(g, 20, 26, 4, 3, "s");
+      g = outline(g);
+      line(g, 10, 9, 13, 24, "W"); line(g, 14, 9, 17, 25, "s"); line(g, 18, 10, 20, 25, "W");
+      ellipse(g, 12, 18, 3, 3, "P"); ellipse(g, 21, 18, 3, 3, "P"); set(g, 13, 15, "K"); set(g, 20, 15, "K"); line(g, 14, 21, 19, 21, "s");
+      return finish(g);
+    }
+
+    const candidates = [
+      { index: 1, name: "Emberpuff", temperament: "warm, eager, brave", map: emberpuff() },
+      { index: 2, name: "Reedling", temperament: "patient, observant, calm", map: reedling() },
+      { index: 3, name: "Pebbleback", temperament: "steady, loyal, stubborn", map: pebbleback() },
+      { index: 4, name: "Thornmote", temperament: "shy, prickly, protective", map: thornmote() },
+      { index: 5, name: "Napshell", temperament: "sleepy, gentle, resilient", map: napshell() },
+      { index: 6, name: "Bulbhoof", temperament: "grounded, nurturing, bold", map: bulbhoof() },
+      { index: 7, name: "Glimmerfin", temperament: "curious, quick, playful", map: glimmerfin() },
+      { index: 8, name: "Crowncap", temperament: "odd, cheerful, regal", map: crowncap() },
+      { index: 9, name: "Sparkpaw", temperament: "restless, bright, daring", map: sparkpaw() },
+      { index: 10, name: "Mossmunk", temperament: "clever, cozy, watchful", map: mossmunk() }
     ];
 
     function renderCandidate(candidate) {
@@ -485,7 +412,7 @@
       const sprite = document.createElement("div");
       sprite.className = "sprite";
       sprite.setAttribute("role", "img");
-      sprite.setAttribute("aria-label", `${candidate.name} 20 by 20 pixel sprite`);
+      sprite.setAttribute("aria-label", `${candidate.name} 32 by 32 shaded pixel sprite`);
 
       candidate.map.join("").split("").forEach((key) => {
         const pixel = document.createElement("i");
@@ -496,7 +423,7 @@
 
       const label = document.createElement("div");
       label.className = "label";
-      label.innerHTML = `<span class="name">${candidate.name}</span><span class="index">#${candidate.index}</span>`;
+      label.innerHTML = `<span class="identity"><span class="name">${candidate.name}</span><span class="temperament">${candidate.temperament}</span></span><span class="index">#${candidate.index}</span>`;
 
       stage.appendChild(sprite);
       article.append(stage, label);
