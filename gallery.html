@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nakomi Starter Creature Candidates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --nk-black: #1A1A1A;
+      --nk-cream: #F5F0E8;
+      --nk-amber: #D4852A;
+      --nk-green: #5C9E6A;
+      --nk-bluegrey: #7A9BAD;
+      --nk-slate: #2C3E4A;
+      --nk-rust: #8B2E2E;
+      --nk-sage: #B8C9A0;
+      --font-pixel: "Pixelify Sans", "Courier New", monospace;
+      --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --cell: 7px;
+      --sprite-size: calc(var(--cell) * 20);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 240, 232, 0.1), transparent 26rem),
+        linear-gradient(180deg, #151718 0%, #070808 100%);
+      color: var(--nk-cream);
+      font-family: var(--font-ui);
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(245, 240, 232, 0.16);
+      padding-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1;
+    }
+
+    .meta {
+      margin: 0;
+      color: rgba(245, 240, 232, 0.72);
+      font-size: 13px;
+      line-height: 1.35;
+      text-align: right;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(184px, 1fr));
+      gap: 14px;
+    }
+
+    .candidate {
+      border: 1px solid rgba(245, 240, 232, 0.18);
+      border-radius: 8px;
+      background: #111313;
+      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
+    }
+
+    .stage {
+      display: grid;
+      place-items: center;
+      min-height: 188px;
+      background:
+        linear-gradient(180deg, #E6A246 0%, #D4852A 58%, #7A4B20 100%);
+      image-rendering: pixelated;
+      position: relative;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.08;
+      mix-blend-mode: multiply;
+      background-size: 4px 4px;
+      background-image:
+        linear-gradient(45deg, rgba(26, 26, 26, 0.55) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(26, 26, 26, 0.55) 75%);
+    }
+
+    .sprite {
+      display: grid;
+      grid-template-columns: repeat(20, var(--cell));
+      grid-template-rows: repeat(20, var(--cell));
+      width: var(--sprite-size);
+      height: var(--sprite-size);
+      image-rendering: pixelated;
+      transform: translateY(3px);
+      filter: drop-shadow(0 9px 0 rgba(26, 26, 26, 0.18));
+      z-index: 1;
+    }
+
+    .pixel {
+      width: var(--cell);
+      height: var(--cell);
+      image-rendering: pixelated;
+    }
+
+    .label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 11px;
+      background: rgba(13, 14, 14, 0.96);
+    }
+
+    .name {
+      font-family: var(--font-pixel);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .index {
+      color: rgba(245, 240, 232, 0.58);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 520px) {
+      :root {
+        --cell: 6px;
+      }
+
+      header {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .meta {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Nakomi Starters</h1>
+      <p class="meta">Candidate #0 is the current moon-sprout content frame from spec §3.5. All sprites are 20x20 fixed-palette maps.</p>
+    </header>
+    <section class="grid" id="gallery" aria-label="Nakomi starter creature comparison gallery"></section>
+  </main>
+  <script>
+    const palette = {
+      ".": "transparent",
+      "O": "#1A1A1A",
+      "B": "#F5B960",
+      "M": "#F2A64A",
+      "S": "#C87628",
+      "H": "#FFF1C7",
+      "W": "#F5F0E8",
+      "C": "#F07F73",
+      "G": "#B8C9A0",
+      "T": "#7A9BAD",
+      "R": "#8B2E2E"
+    };
+
+    const candidates = [
+      {
+        index: 0,
+        name: "Moon-sprout",
+        map: [
+          ".........OO.........",
+          "........OBBO........",
+          "......OOBBBBOO......",
+          ".....OBHBBBBHBO.....",
+          "....OBBBBBBBBBBO....",
+          "...OBBMBBBBMMBBO....",
+          "..OBBBCOBBOCBBBBO...",
+          "..OBBBOBWWBOBBBBO...",
+          ".OBBBBBBBBBBBBBBBO..",
+          ".OBBBHBBBBBBBBHBBBO.",
+          "OBBMBBBBBBBBBBBBMBO.",
+          "OBBBOBBMMMMBBOBBBO..",
+          ".OBBBBOBSSBOBBBBO...",
+          "..OBBBBBSSBBBBBBO...",
+          "..OOBBBBBBBBBBBOO...",
+          "....OBBBOOOOBBBO....",
+          ".....OOBB..BBOO.....",
+          "......OB....BO......",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 1,
+        name: "Emberpuff",
+        map: [
+          "........O..O........",
+          ".......OB..BO.......",
+          "......OBGBBGO.......",
+          ".....OBHBBBBHBO.....",
+          "....OBBBBBBBBBBO....",
+          "...OBBMBBBBMMBBO....",
+          "..OBBBCOBBOCBBBBO...",
+          "..OBBBOBWWBOBBBBO...",
+          ".OBBBBBBMMBBBBBBBO..",
+          ".OBBBHBBBBBBBBHBBBO.",
+          "OBBMBBBBBBBBBBBBMBO.",
+          "OBBOBBMMMMBBBBOBBO..",
+          ".OBBBOOBSSBOOBBBO...",
+          "..OBBBBBSSBBBBBBO...",
+          "..OOBBBBBBBBBBBOO...",
+          "...OBBBOOOOOOBBBO...",
+          "....OBBO....OBBO....",
+          ".....OBO....OBO.....",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 2,
+        name: "Reedling",
+        map: [
+          ".........GG.........",
+          "........OGGO........",
+          "........OBBO........",
+          ".......OBHBO........",
+          "......OBBBBBO.......",
+          "......OBMBBBBO......",
+          ".....OBBBCOBBO......",
+          ".....OBBBOBWWO......",
+          "....OBBBBBBBBBO.....",
+          "....OBBBHBBHBBBO....",
+          "...OBBMBBBBBMBBBO...",
+          "...OBBOBMMMMBOBBO...",
+          "....OBBOBSSBOBBBO...",
+          "....OBBBBSSBBBBO....",
+          ".....OBBBBBBBBO.....",
+          ".....OOBBOOBBOO.....",
+          "......OBB..BBO......",
+          "......OBO..OBO......",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 3,
+        name: "Pebbleback",
+        map: [
+          "....................",
+          "........OOOO........",
+          "......OOBBBBOO......",
+          ".....OBHBBBBHBO.....",
+          "....OBBBBBBBBBBO....",
+          "...OBBMMBBBBMMBBO...",
+          "..OBBBCOBBOCBBBBO...",
+          "..OBBBOBWWBOBBBBO...",
+          ".OBBBBBBBBBBBBBBBO..",
+          "OBBBHHBBBBBBBBHHBBO.",
+          "OBBMBBMMMMMMBBBMBO..",
+          "OBBOBMMSSSSMMBOBBO..",
+          ".OBBBBOBSSBOBBBBO...",
+          "..OBBBBBSSBBBBBBO...",
+          "...OBBBBBBBBBBBO....",
+          "....OOBBOOOOBBO.....",
+          "....OBBO....OBBO....",
+          ".....OO......OO.....",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 4,
+        name: "Thornmote",
+        map: [
+          "........O..O........",
+          ".......OBGGBO.......",
+          ".....OOBBBBBBOO.....",
+          "....OBHBBBBBBHBO....",
+          "...OBBOBBBBBOBBBO...",
+          "..OBBBMBBBBMMBBBBO..",
+          ".OBBBCOBBOCBBBBBBO..",
+          ".OBBBOBWWBOBBBBBBO..",
+          "OBBBBBBMMBBBBBBBBBO.",
+          "OBBBHBBBBBBBBHBBBBO.",
+          "OBBMBBBBBBBBBBBBMBO.",
+          "OBBOBBBMMMMBBBBBOBO.",
+          ".OBBOBOBSSBOBOBBO...",
+          "..OBBBBBSSBBBBBBO...",
+          "...OBBBBBBBBBBBO....",
+          "....OBBBOOOOBBBO....",
+          ".....OBBO..OBBO.....",
+          "......OB....BO......",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 5,
+        name: "Napshell",
+        map: [
+          "....................",
+          ".......OO..OO.......",
+          "......OBB..BBO......",
+          ".....OBHBBBBHBO.....",
+          "....OBBBBBBBBBBO....",
+          "...OBBMBBBBMMBBO....",
+          "..OBBBCOBBOCBBBBO...",
+          "..OBBBOOWWOOBBBBO...",
+          ".OBBBBBBBBBBBBBBBO..",
+          ".OBBBHBBBBBBBBHBBBO.",
+          "OBBMBBBBBBBBBBBBMBO.",
+          "OBBOBBBMMMMBBBBOBO..",
+          ".OBBBOOBSSBOOBBBO...",
+          "..OBBBBBSSBBBBBBO...",
+          "...OOBBBBBBBBBOO....",
+          ".....OBBOOOOBBO.....",
+          "....OOBBO..OBBOO....",
+          "....................",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 6,
+        name: "Bulbhoof",
+        map: [
+          ".........GG.........",
+          "........OGGO........",
+          ".......OBGGBO.......",
+          "......OBHBBHBO......",
+          ".....OBBBBBBBBO.....",
+          "....OBBMBBBBMBBO....",
+          "...OBBBCOBBOCBBBBO..",
+          "...OBBBOBWWBOBBBBO..",
+          "..OBBBBBBBBBBBBBBO..",
+          "..OBBBHBBBBBBHBBBO..",
+          ".OBBMBBBBBBBBBBBMBO.",
+          "OBBOBBBMMMMBBBBOBBO.",
+          "OBBBBOBSSSSBOBBBBO..",
+          ".OBBBBBBSSBBBBBBBO..",
+          "..OBBBBBBBBBBBBBO...",
+          "...OOBBOOOOBBOO.....",
+          "....OBBO..OBBO......",
+          "....OBO....OBO......",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 7,
+        name: "Glimmerfin",
+        map: [
+          ".........OO.........",
+          "........OBBO........",
+          "......OOBGGBOO......",
+          ".....OBHBBBBHBO.....",
+          "....OBBBBBBBBBBO....",
+          "...OBBMBBBBMMBBO....",
+          "..OBBBCOBBOCBBBBO...",
+          ".GOBBBOBWWBOBBBOG...",
+          "OGBBBBBBBBBBBBBBGO..",
+          ".OBBBHBBBBBBBBHBBBO.",
+          "OBBMBBBBBBBBBBBBMBO.",
+          "OGBOBBBMMMMBBBBOGBO.",
+          ".OBBBOOBSSBOOBBBO...",
+          "..OBBBBBSSBBBBBBO...",
+          "..OOBBBBBBBBBBBOO...",
+          "....OBBBOOOOBBBO....",
+          ".....OOBB..BBOO.....",
+          "......OB....BO......",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 8,
+        name: "Crowncap",
+        map: [
+          ".......OOOOOO.......",
+          ".....OOBBBBBBOO.....",
+          "....OBHBBBBBBHBO....",
+          "...OBBBCBMMBCBBBO...",
+          "....OOBBBBBBBOO.....",
+          "......OBBBBBBO......",
+          ".....OBBBCOBBBO.....",
+          ".....OBBBOBWWO......",
+          "....OBBBBBBBBBO.....",
+          "....OBBBHBBHBBBO....",
+          "...OBBMBBBBBMBBBO...",
+          "..OBBOBMMMMBOBBBO...",
+          "...OBBBOBSSBOBBO....",
+          "....OBBBBSSBBBBO....",
+          ".....OBBBBBBBBO.....",
+          ".....OOBBOOBBOO.....",
+          "......OBB..BBO......",
+          "......OBO..OBO......",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 9,
+        name: "Sparkpaw",
+        map: [
+          "..........G.........",
+          "........OGGO........",
+          ".......OBGBO........",
+          "......OBHBBBO.......",
+          ".....OBBBBBBBO......",
+          "....OBBMBBBMMBO.....",
+          "...OBBBCOBBOCBO.....",
+          "...OBBBOBWWBOO......",
+          "..OBBBBBBMMBBBBO....",
+          "..OBBBHBBBBHBBBO....",
+          ".OBBMBBBBBBBBBMBO...",
+          "OBBOBBBMMMMBBBOBBO..",
+          "OBBOOOBSSBOOOBBBO...",
+          ".OBBOBBSSBBBBOBBO...",
+          "..OBBBBBBBBBBBBO....",
+          "..OOBBOOOOOBBOO.....",
+          ".OBBO......OBBO.....",
+          "OBBO........OBBO....",
+          "....................",
+          "...................."
+        ]
+      },
+      {
+        index: 10,
+        name: "Mossmunk",
+        map: [
+          ".......OO..OO.......",
+          "......OBB..BBO......",
+          ".....OBGBBBBGBO.....",
+          "....OBHBBBBBBHBO....",
+          "...OBBBBBBBBBBBBO...",
+          "..OBBMBBBBBBMMBBBO..",
+          "..OBBBCOBBOCBBBBO...",
+          "..OBBBOBWWBOBBBBO...",
+          ".OBBBBBBGGBBBBBBBO..",
+          ".OBBBHBBBBBBBBHBBBO.",
+          "OBBMBBBBBBBBBBBBMBO.",
+          "OBBOBBBMMMMBBBBOBBO.",
+          ".OBBBOOBSSBOOBBBO...",
+          "..OBBBBBSSBBBBBBO...",
+          "..OOBBBBBBBBBBBOO...",
+          "....OBBBOOOOBBBO....",
+          ".....OBBO..OBBO.....",
+          "......OB....BO......",
+          "....................",
+          "...................."
+        ]
+      }
+    ];
+
+    function renderCandidate(candidate) {
+      const article = document.createElement("article");
+      article.className = "candidate";
+
+      const stage = document.createElement("div");
+      stage.className = "stage";
+
+      const sprite = document.createElement("div");
+      sprite.className = "sprite";
+      sprite.setAttribute("role", "img");
+      sprite.setAttribute("aria-label", `${candidate.name} 20 by 20 pixel sprite`);
+
+      candidate.map.join("").split("").forEach((key) => {
+        const pixel = document.createElement("i");
+        pixel.className = "pixel";
+        pixel.style.background = palette[key];
+        sprite.appendChild(pixel);
+      });
+
+      const label = document.createElement("div");
+      label.className = "label";
+      label.innerHTML = `<span class="name">${candidate.name}</span><span class="index">#${candidate.index}</span>`;
+
+      stage.appendChild(sprite);
+      article.append(stage, label);
+      return article;
+    }
+
+    document.getElementById("gallery").append(...candidates.map(renderCandidate));
+  </script>
+</body>
+</html>
